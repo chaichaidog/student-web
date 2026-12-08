@@ -22,3 +22,17 @@ cd d:\web
 接著在瀏覽器開啟：<http://127.0.0.1:5000>
 
 所有文章、打卡紀錄、探索清單與個人設定都會自動儲存於專案資料夾的 `blog.db`（SQLite 資料庫）。
+
+## 部署至 Render
+
+專案已包含 `render.yaml` 與 `gunicorn` 生產設定：
+
+1. 前往 [Render Dashboard](https://dashboard.render.com/)，點選 **New +** → **Blueprint**（或 **Web Service**）。
+2. 連接 GitHub 儲存庫 `chaichaidog/student-web`。
+3. 若使用 **Blueprint**，Render 會自動讀取 `render.yaml` 的設定並部署；若使用 **Web Service**，請確認以下欄位：
+   - **Runtime**: `Python 3`
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4`
+   - **Health Check Path**: `/healthz`
+
+> 注意：Render 免費方案（Free）的本機檔案系統為暫時性（Ephemeral），服務休眠重啟或重新部署時 SQLite 資料庫會重置為初始狀態。若需永久雲端保存，可升級加掛 Render Persistent Disk（並設環境變數 `DATA_DIR=/var/data`）或改接外部免費 PostgreSQL 資料庫（如 Neon / Supabase）。

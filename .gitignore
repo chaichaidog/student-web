@@ -9,6 +9,8 @@ __pycache__/
 # Local SQLite database & user uploads
 blog.db
 blog.db-journal
+blog.db-wal
+blog.db-shm
 static/uploads/*
 !static/uploads/.gitkeep
 

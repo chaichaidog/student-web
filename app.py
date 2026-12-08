@@ -5,10 +5,11 @@ import uuid
 from datetime import date, datetime
 
 import markdown
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 from werkzeug.utils import secure_filename
 
 from database import (
+    DATA_DIR,
     calculate_word_count,
     estimate_reading_time,
     get_db,
@@ -17,7 +18,11 @@ from database import (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+UPLOAD_FOLDER = (
+    os.path.join(DATA_DIR, "uploads")
+    if os.environ.get("DATA_DIR")
+    else os.path.join(BASE_DIR, "static", "uploads")
+)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -83,6 +88,16 @@ def parse_tags(raw_tags):
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/healthz")
+def healthz():
+    return jsonify({"status": "ok"}), 200
+
+
+@app.route("/uploads/<path:filename>")
+def serve_upload(filename):
+    return send_from_directory(UPLOAD_FOLDER, filename)
 
 
 @app.route("/api/bootstrap", methods=["GET"])
@@ -590,7 +605,7 @@ def api_upload_image():
     unique_name = f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{uuid.uuid4().hex[:6]}_{safe_base}.{ext}"
     save_path = os.path.join(UPLOAD_FOLDER, unique_name)
     f.save(save_path)
-    return jsonify({"url": f"/static/uploads/{unique_name}"}), 201
+    return jsonify({"url": f"/uploads/{unique_name}"}), 201
 
 
 @app.route("/api/render-markdown", methods=["POST"])
@@ -610,4 +625,6 @@ def api_render_markdown():
 init_db()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+    app.run(host=host, port=port, debug=False)
