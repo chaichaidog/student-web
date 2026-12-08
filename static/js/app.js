@@ -77,18 +77,31 @@
   }
 
   // ==================== Render Settings ====================
+  function applyThemePreset(preset) {
+    const valid = ["journal", "court", "sky", "berry"].includes(preset) ? preset : "journal";
+    if (valid === "journal") {
+      document.body.removeAttribute("data-theme");
+    } else {
+      document.body.setAttribute("data-theme", valid);
+    }
+  }
+
   function renderSettings() {
     const s = state.settings;
     if (!s) return;
-    document.title = `${s.site_title} · ${s.subtitle || "校園生活與多元探索"}`;
+    document.title = `${s.site_title} · ${s.subtitle || "國三 × 國二校園生活與多元探索"}`;
     $("#navSiteTitle").textContent = s.site_title;
+    $("#navIssueTag").textContent = s.issue_tag || "VOLLEYBALL · 國三 × 國二";
     $("#navAvatarStamp").textContent = s.avatar_text || s.author_name.slice(0, 1);
     $("#heroAvatarSeal").textContent = s.avatar_text || s.author_name.slice(0, 1);
     $("#heroSubtitle").textContent = s.subtitle;
+    const rawHero = s.hero_title || "在球場上全力起跳，\n也在生活裡寫下閃亮的成長。";
+    $("#heroTitle").innerHTML = escapeHtml(rawHero).replace(/\n/g, "<br />");
     $("#heroBio").textContent = s.author_bio;
     $("#heroAuthorName").textContent = s.author_name;
     $("#heroAuthorRole").textContent = s.author_role;
     $("#footerBrand").textContent = `${s.site_title} · ${s.author_name}`;
+    applyThemePreset(s.theme_preset || "journal");
   }
 
   // ==================== Render Habit Stats & Heatmap ====================
@@ -218,6 +231,9 @@
         const noteHtml = log.post_id
           ? `<button class="log-note-link" data-open-post="${log.post_id}">${escapeHtml(log.note)}</button>`
           : `<p class="log-note">${escapeHtml(log.note)}</p>`;
+        const editBtn = log.entry_type === "checkin"
+          ? `<button class="log-del-btn" data-edit-log="${log.id}" title="編輯此打卡紀錄">✏️</button>`
+          : "";
         const delBtn = log.entry_type === "checkin"
           ? `<button class="log-del-btn" data-del-log="${log.id}" title="刪除此打卡紀錄">✕</button>`
           : "";
@@ -231,7 +247,7 @@
               </div>
               ${noteHtml}
             </div>
-            ${delBtn}
+            <div class="log-actions">${editBtn}${delBtn}</div>
           </li>
         `;
       })
@@ -239,6 +255,19 @@
 
     list.querySelectorAll("[data-open-post]").forEach((btn) => {
       btn.addEventListener("click", () => openReader(Number(btn.dataset.openPost)));
+    });
+    list.querySelectorAll("[data-edit-log]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const log = logs.find((l) => l.id === Number(btn.dataset.editLog));
+        if (!log) return;
+        $("#checkinEditId").value = log.id;
+        $("#checkinDate").value = log.log_date;
+        $("#checkinWords").value = log.word_count;
+        $("#checkinNote").value = log.note;
+        $("#saveDetailedCheckinBtn").textContent = "更新打卡紀錄";
+        $("#detailedCheckinForm").classList.remove("hidden");
+        $("#checkinNote").focus();
+      });
     });
     list.querySelectorAll("[data-del-log]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -313,7 +342,10 @@
               </div>
               <h3 class="article-title">${escapeHtml(p.title)}</h3>
               <p class="article-excerpt">${escapeHtml(p.excerpt)}</p>
-              <div class="article-tags">${tagsHtml}</div>
+              <div class="article-card-footer">
+                <div class="article-tags">${tagsHtml}</div>
+                <button class="card-quick-edit" data-quick-edit-post="${p.id}" title="快速編輯這篇文章">✏️ 編輯</button>
+              </div>
             </div>
           </article>
         `;
@@ -322,6 +354,13 @@
 
     container.querySelectorAll(".article-card").forEach((card) => {
       card.addEventListener("click", () => openReader(Number(card.dataset.postId)));
+    });
+    container.querySelectorAll("[data-quick-edit-post]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const post = state.posts.find((x) => x.id === Number(btn.dataset.quickEditPost));
+        if (post) openComposer(post);
+      });
     });
   }
 
@@ -398,8 +437,8 @@
     $("#postIdInput").value = post ? post.id : "";
     $("#composerHeading").textContent = post ? "編輯札記文章" : "撰寫新札記";
     $("#postTitleInput").value = post ? post.title : "";
-    $("#postCategoryInput").value = post ? post.category : "校園日常";
-    $("#postMoodInput").value = post ? post.mood : "☀️ 充實";
+    $("#postCategoryInput").value = post ? post.category : "排球日常";
+    $("#postMoodInput").value = post ? post.mood : "🏐 熱血";
     $("#postTagsInput").value = post ? (post.tags || []).join(", ") : "";
     $("#postExcerptInput").value = post ? post.excerpt : "";
     $("#postContentInput").value = post ? post.content_md : "";
@@ -605,7 +644,7 @@
     $("#expIdInput").value = item ? item.id : "";
     $("#expModalHeading").textContent = item ? "編輯探索目標" : "新增多元探索目標";
     $("#expTitleInput").value = item ? item.title : "";
-    $("#expCategoryInput").value = item ? item.category : "跨領域技能";
+    $("#expCategoryInput").value = item ? item.category : "排球突破";
     $("#expTermInput").value = item ? item.target_term : "本學期";
     $("#expStatusInput").value = item ? item.status : "planned";
     const prog = item ? item.progress : 0;
@@ -624,10 +663,25 @@
   }
 
   // ==================== Render Growth Timeline ====================
+  function openMilestoneModal(ms = null) {
+    $("#milestoneForm").reset();
+    $("#msIdInput").value = ms ? ms.id : "";
+    $("#msModalHeading").textContent = ms ? "編輯成長里程碑" : "記錄新的成長里程碑";
+    $("#saveMilestoneBtn").textContent = ms ? "更新里程碑" : "加入時間軸";
+    const now = new Date();
+    const defaultDate = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}`;
+    $("#msDateInput").value = ms ? ms.date_label : defaultDate;
+    $("#msIconInput").value = ms ? (ms.icon || "🏐") : "🏐";
+    $("#msTitleInput").value = ms ? ms.title : "";
+    $("#msTagInput").value = ms ? ms.tag : "排球突破";
+    $("#msDescInput").value = ms ? ms.description : "";
+    openModal("#milestoneModal");
+  }
+
   function renderMilestones() {
     const list = $("#timelineList");
     if (!state.milestones.length) {
-      list.innerHTML = `<div class="empty-state">記錄下你大學裡的第一個成長里程碑吧！</div>`;
+      list.innerHTML = `<div class="empty-state">記錄下排球隊與國中生活的第一個成長里程碑吧！</div>`;
       return;
     }
 
@@ -635,13 +689,16 @@
       .map(
         (m) => `
         <div class="timeline-item">
-          <div class="timeline-dot" aria-hidden="true">${escapeHtml(m.icon || "🌱")}</div>
+          <div class="timeline-dot" aria-hidden="true">${escapeHtml(m.icon || "🏐")}</div>
           <div class="timeline-head">
             <div class="timeline-meta">
               <span class="timeline-date">${escapeHtml(m.date_label)}</span>
               <span class="timeline-tag">${escapeHtml(m.tag)}</span>
             </div>
-            <button class="log-del-btn" data-del-ms="${m.id}" title="刪除此里程碑">✕</button>
+            <div class="log-actions">
+              <button class="btn btn-ghost btn-sm" data-edit-ms="${m.id}">✏️ 編輯</button>
+              <button class="log-del-btn" data-del-ms="${m.id}" title="刪除此里程碑">✕</button>
+            </div>
           </div>
           <h3 class="timeline-title">${escapeHtml(m.title)}</h3>
           <p class="timeline-desc">${escapeHtml(m.description)}</p>
@@ -649,6 +706,13 @@
       `
       )
       .join("");
+
+    list.querySelectorAll("[data-edit-ms]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const ms = state.milestones.find((m) => m.id === Number(btn.dataset.editMs));
+        if (ms) openMilestoneModal(ms);
+      });
+    });
 
     list.querySelectorAll("[data-del-ms]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -734,32 +798,49 @@
       }
     });
 
-    // Detailed check-in toggle & submit
+    // Detailed check-in toggle & submit (supports create and edit)
+    function resetDetailedCheckinForm() {
+      $("#checkinEditId").value = "";
+      $("#checkinNote").value = "";
+      $("#checkinWords").value = "";
+      if (state.stats) $("#checkinDate").value = state.stats.today;
+      $("#saveDetailedCheckinBtn").textContent = "儲存打卡紀錄";
+    }
+
     $("#toggleDetailedCheckinBtn").addEventListener("click", () => {
-      $("#detailedCheckinForm").classList.toggle("hidden");
+      const form = $("#detailedCheckinForm");
+      if (form.classList.contains("hidden")) {
+        resetDetailedCheckinForm();
+        form.classList.remove("hidden");
+      } else {
+        form.classList.add("hidden");
+      }
     });
     $("#cancelDetailedCheckinBtn").addEventListener("click", () => {
+      resetDetailedCheckinForm();
       $("#detailedCheckinForm").classList.add("hidden");
     });
     $("#detailedCheckinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const editId = $("#checkinEditId").value;
       const payload = {
         log_date: $("#checkinDate").value,
         word_count: $("#checkinWords").value,
         note: $("#checkinNote").value.trim(),
       };
       try {
-        const data = await apiFetch("/api/checkins", {
-          method: "POST",
+        const url = editId ? `/api/checkins/${editId}` : "/api/checkins";
+        const method = editId ? "PUT" : "POST";
+        const data = await apiFetch(url, {
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        $("#checkinNote").value = "";
-        $("#checkinWords").value = "";
+        resetDetailedCheckinForm();
         $("#detailedCheckinForm").classList.add("hidden");
         state.stats = data.stats;
         renderStats();
-        showToast("✓ 已儲存打卡紀錄並更新熱力圖");
+        showToast(editId ? "✓ 已更新打卡紀錄" : "✓ 已儲存打卡紀錄並更新熱力圖");
       } catch (err) {
         showToast(err.message);
       }
@@ -906,16 +987,12 @@
       }
     });
 
-    // Milestone modal
-    $("#openMilestoneModalBtn").addEventListener("click", () => {
-      $("#milestoneForm").reset();
-      const now = new Date();
-      $("#msDateInput").value = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}`;
-      openModal("#milestoneModal");
-    });
+    // Milestone modal (create & edit)
+    $("#openMilestoneModalBtn").addEventListener("click", () => openMilestoneModal(null));
 
     $("#milestoneForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const id = $("#msIdInput").value;
       const payload = {
         date_label: $("#msDateInput").value.trim(),
         icon: $("#msIconInput").value,
@@ -924,32 +1001,66 @@
         description: $("#msDescInput").value.trim(),
       };
       try {
-        const data = await apiFetch("/api/milestones", {
-          method: "POST",
+        const url = id ? `/api/milestones/${id}` : "/api/milestones";
+        const method = id ? "PUT" : "POST";
+        const data = await apiFetch(url, {
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        state.milestones.unshift(data.milestone);
+        if (id) {
+          const idx = state.milestones.findIndex((m) => m.id === Number(id));
+          if (idx >= 0) state.milestones[idx] = data.milestone;
+        } else {
+          state.milestones.unshift(data.milestone);
+        }
         renderMilestones();
         closeModal("#milestoneModal");
-        showToast("🌱 已記錄新的成長里程碑！");
+        showToast(id ? "✓ 里程碑已更新！" : "🏐 已記錄新的成長里程碑！");
       } catch (err) {
         showToast(err.message);
       }
     });
 
-    // Personalization settings modal
-    $("#openSettingsBtn").addEventListener("click", () => {
+    // Personalization & Theme settings modal
+    function selectPresetCard(preset) {
+      $("#setThemePreset").value = preset;
+      $$("#themePresetGrid .preset-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.preset === preset);
+      });
+      applyThemePreset(preset);
+    }
+
+    function openSettingsModal() {
       const s = state.settings;
       if (!s) return;
       $("#setSiteTitle").value = s.site_title;
       $("#setAvatarText").value = s.avatar_text;
+      $("#setIssueTag").value = s.issue_tag || "VOLLEYBALL · 國三 × 國二";
+      $("#setHeroTitle").value = s.hero_title || "在球場上全力起跳，\n也在生活裡寫下閃亮的成長。";
       $("#setSubtitle").value = s.subtitle;
       $("#setAuthorName").value = s.author_name;
       $("#setWeeklyGoal").value = s.weekly_goal;
       $("#setAuthorRole").value = s.author_role;
       $("#setAuthorBio").value = s.author_bio;
+      selectPresetCard(s.theme_preset || "journal");
       openModal("#settingsModal");
+    }
+
+    ["#openSettingsBtn", "#heroEditProfileBtn"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener("click", openSettingsModal);
+    });
+
+    $$("#themePresetGrid .preset-card").forEach((card) => {
+      card.addEventListener("click", () => selectPresetCard(card.dataset.preset));
+    });
+
+    // Restore saved theme if modal closed without saving
+    ["#closeSettingsModalBtn", "#cancelSettingsBtn"].forEach((sel) => {
+      $(sel).addEventListener("click", () => {
+        if (state.settings) applyThemePreset(state.settings.theme_preset || "journal");
+      });
     });
 
     $("#settingsForm").addEventListener("submit", async (e) => {
@@ -957,11 +1068,14 @@
       const payload = {
         site_title: $("#setSiteTitle").value.trim(),
         avatar_text: $("#setAvatarText").value.trim(),
+        issue_tag: $("#setIssueTag").value.trim(),
+        hero_title: $("#setHeroTitle").value.trim(),
         subtitle: $("#setSubtitle").value.trim(),
         author_name: $("#setAuthorName").value.trim(),
         weekly_goal: Number($("#setWeeklyGoal").value),
         author_role: $("#setAuthorRole").value.trim(),
         author_bio: $("#setAuthorBio").value.trim(),
+        theme_preset: $("#setThemePreset").value,
       };
       try {
         const data = await apiFetch("/api/settings", {
@@ -974,7 +1088,7 @@
         renderSettings();
         renderStats();
         closeModal("#settingsModal");
-        showToast("✓ 個人化設定已儲存");
+        showToast("✓ 首頁文字與主題外觀已儲存！");
       } catch (err) {
         showToast(err.message);
       }

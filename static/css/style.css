@@ -47,6 +47,60 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* Frontend-switchable Theme Presets */
+body[data-theme="court"] {
+  --bg-paper: #fbf5ee;
+  --bg-paper-alt: #f5ebe0;
+  --sage: #b8532e;
+  --sage-hover: #9b4322;
+  --sage-soft: #faeae2;
+  --sage-border: #eccab9;
+  --terracotta: #d48c28;
+  --terracotta-hover: #b8761c;
+  --hm-1: #f5dcc8;
+  --hm-2: #e7b38e;
+  --hm-3: #d28154;
+  --hm-4: #a84925;
+}
+
+body[data-theme="sky"] {
+  --bg-paper: #f4f7fa;
+  --bg-paper-alt: #ebf1f6;
+  --bg-card: #ffffff;
+  --bg-card-soft: #f7fafc;
+  --border-warm: #d9e3ec;
+  --border-strong: #c3d2df;
+  --sage: #2b5c7c;
+  --sage-hover: #214963;
+  --sage-soft: #e4eff7;
+  --sage-border: #bdd4e6;
+  --terracotta: #de7e3e;
+  --terracotta-hover: #c56a2d;
+  --hm-1: #d4e6f2;
+  --hm-2: #98c1dc;
+  --hm-3: #5692ba;
+  --hm-4: #255678;
+}
+
+body[data-theme="berry"] {
+  --bg-paper: #faf4f5;
+  --bg-paper-alt: #f4eaec;
+  --bg-card: #fffdfd;
+  --bg-card-soft: #fcf7f8;
+  --border-warm: #e9d9dd;
+  --border-strong: #dac3c9;
+  --sage: #874457;
+  --sage-hover: #6e3545;
+  --sage-soft: #f7e8ec;
+  --sage-border: #e3c4cd;
+  --terracotta: #cf7a5d;
+  --terracotta-hover: #b66448;
+  --hm-1: #f0d7de;
+  --hm-2: #d9a5b4;
+  --hm-3: #b36c81;
+  --hm-4: #7f3d50;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -1957,6 +2011,85 @@ body {
 .composer-footer-actions {
   display: flex;
   gap: 10px;
+}
+
+.article-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.card-quick-edit {
+  border: 1px solid var(--border-warm);
+  background: var(--bg-card-soft);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.card-quick-edit:hover {
+  border-color: var(--sage);
+  color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.log-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.theme-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.preset-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.preset-card:hover {
+  border-color: var(--sage);
+}
+
+.preset-card.active {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  box-shadow: 0 0 0 2px rgba(47, 82, 65, 0.14);
+}
+
+.preset-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.preset-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
 }
 
 /* ==================== Toast ==================== */

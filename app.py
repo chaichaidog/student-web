@@ -149,11 +149,16 @@ def api_update_settings():
     current = dict(cur.fetchone())
 
     site_title = str(data.get("site_title", current["site_title"])).strip() or current["site_title"]
+    issue_tag = str(data.get("issue_tag", current.get("issue_tag", ""))).strip() or "VOLLEYBALL · 國三 × 國二"
+    hero_title = str(data.get("hero_title", current.get("hero_title", ""))).strip() or current.get("hero_title", "")
     subtitle = str(data.get("subtitle", current["subtitle"])).strip()
     author_name = str(data.get("author_name", current["author_name"])).strip() or current["author_name"]
     author_role = str(data.get("author_role", current["author_role"])).strip()
     author_bio = str(data.get("author_bio", current["author_bio"])).strip()
     avatar_text = str(data.get("avatar_text", current["avatar_text"])).strip()[:2] or author_name[:1]
+    theme_preset = str(data.get("theme_preset", current.get("theme_preset", "journal"))).strip()
+    if theme_preset not in ("journal", "court", "sky", "berry"):
+        theme_preset = "journal"
     try:
         weekly_goal = max(1, min(7, int(data.get("weekly_goal", current["weekly_goal"]))))
     except (ValueError, TypeError):
@@ -162,11 +167,23 @@ def api_update_settings():
     cur.execute(
         """
         UPDATE settings
-        SET site_title = ?, subtitle = ?, author_name = ?, author_role = ?,
-            author_bio = ?, weekly_goal = ?, avatar_text = ?
+        SET site_title = ?, issue_tag = ?, hero_title = ?, subtitle = ?,
+            author_name = ?, author_role = ?, author_bio = ?,
+            weekly_goal = ?, avatar_text = ?, theme_preset = ?
         WHERE id = 1
         """,
-        (site_title, subtitle, author_name, author_role, author_bio, weekly_goal, avatar_text),
+        (
+            site_title,
+            issue_tag,
+            hero_title,
+            subtitle,
+            author_name,
+            author_role,
+            author_bio,
+            weekly_goal,
+            avatar_text,
+            theme_preset,
+        ),
     )
     conn.commit()
     cur.execute("SELECT * FROM settings WHERE id = 1")
@@ -418,6 +435,53 @@ def api_create_checkin():
     return jsonify({"stats": stats}), 201
 
 
+@app.route("/api/checkins/<int:log_id>", methods=["PUT"])
+def api_update_checkin(log_id):
+    data = request.get_json(silent=True) or {}
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM writing_logs WHERE id = ?", (log_id,))
+    existing = cur.fetchone()
+    if not existing:
+        conn.close()
+        return jsonify({"error": "找不到這筆打卡紀錄"}), 404
+
+    note = str(data.get("note", existing["note"])).strip()
+    if not note:
+        conn.close()
+        return jsonify({"error": "打卡內容不可為空"}), 400
+
+    log_date = str(data.get("log_date", existing["log_date"])).strip()
+    try:
+        date.fromisoformat(log_date)
+    except ValueError:
+        log_date = existing["log_date"]
+
+    raw_wc = data.get("word_count")
+    computed_wc = calculate_word_count(note)
+    try:
+        word_count = (
+            max(int(raw_wc), 10)
+            if raw_wc is not None and str(raw_wc).strip() != ""
+            else max(computed_wc, 20)
+        )
+    except (ValueError, TypeError):
+        word_count = existing["word_count"]
+
+    cur.execute(
+        """
+        UPDATE writing_logs
+        SET log_date = ?, word_count = ?, note = ?
+        WHERE id = ?
+        """,
+        (log_date, word_count, note, log_id),
+    )
+    conn.commit()
+    stats = get_habit_stats(conn)
+    conn.close()
+    return jsonify({"stats": stats})
+
+
 @app.route("/api/checkins/<int:log_id>", methods=["DELETE"])
 def api_delete_checkin(log_id):
     conn = get_db()
@@ -578,6 +642,42 @@ def api_create_milestone():
     milestone = dict(cur.fetchone())
     conn.close()
     return jsonify({"milestone": milestone}), 201
+
+
+@app.route("/api/milestones/<int:mid>", methods=["PUT"])
+def api_update_milestone(mid):
+    data = request.get_json(silent=True) or {}
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM milestones WHERE id = ?", (mid,))
+    existing = cur.fetchone()
+    if not existing:
+        conn.close()
+        return jsonify({"error": "找不到這個里程碑"}), 404
+
+    title = str(data.get("title", existing["title"])).strip()
+    if not title:
+        conn.close()
+        return jsonify({"error": "里程碑標題不可為空"}), 400
+
+    date_label = str(data.get("date_label", existing["date_label"])).strip() or existing["date_label"]
+    description = str(data.get("description", existing["description"])).strip()
+    tag = str(data.get("tag", existing["tag"])).strip() or "成長里程碑"
+    icon = str(data.get("icon", existing["icon"])).strip() or "🏐"
+
+    cur.execute(
+        """
+        UPDATE milestones
+        SET date_label = ?, title = ?, description = ?, tag = ?, icon = ?
+        WHERE id = ?
+        """,
+        (date_label, title, description, tag, icon, mid),
+    )
+    conn.commit()
+    cur.execute("SELECT * FROM milestones WHERE id = ?", (mid,))
+    milestone = dict(cur.fetchone())
+    conn.close()
+    return jsonify({"milestone": milestone})
 
 
 @app.route("/api/milestones/<int:mid>", methods=["DELETE"])

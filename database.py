@@ -33,6 +33,13 @@ def estimate_reading_time(word_count: int) -> int:
     return max(1, round(word_count / 350))
 
 
+def _ensure_column(cur, table: str, column: str, ddl: str):
+    cur.execute(f"PRAGMA table_info({table})")
+    cols = {row[1] for row in cur.fetchall()}
+    if column not in cols:
+        cur.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+
+
 def init_db():
     conn = get_db()
     cur = conn.cursor()
@@ -41,13 +48,16 @@ def init_db():
         """
         CREATE TABLE IF NOT EXISTS settings (
             id INTEGER PRIMARY KEY CHECK (id = 1),
-            site_title TEXT NOT NULL DEFAULT '拾光札記',
-            subtitle TEXT NOT NULL DEFAULT '校園生活與多元探索的成長實驗室',
-            author_name TEXT NOT NULL DEFAULT '林知夏',
-            author_role TEXT NOT NULL DEFAULT '大三學生 · 跨領域探索者',
-            author_bio TEXT NOT NULL DEFAULT '在圖書館的午後、社團排練的夜晚與獨自旅行的火車上，用文字把每一次微小的好奇與成長留下痕跡。',
+            site_title TEXT NOT NULL DEFAULT '拾光排球札記',
+            issue_tag TEXT NOT NULL DEFAULT 'VOLLEYBALL · 國三 × 國二',
+            hero_title TEXT NOT NULL DEFAULT '在球場上全力起跳，\n也在生活裡寫下閃亮的成長。',
+            subtitle TEXT NOT NULL DEFAULT '國三 × 國二女排女孩的校園日常與多元探索',
+            author_name TEXT NOT NULL DEFAULT '國三學姊 × 國二學妹',
+            author_role TEXT NOT NULL DEFAULT '國中女排校隊 · 場上拚搏與課餘探索',
+            author_bio TEXT NOT NULL DEFAULT '從清晨體育館的哨聲、放學後的魚躍救球，到段考前的互助筆記與週末小探索，我們用文字記錄國中排球隊最熱血、也最溫柔的青春。',
             weekly_goal INTEGER NOT NULL DEFAULT 3,
-            avatar_text TEXT NOT NULL DEFAULT '夏'
+            avatar_text TEXT NOT NULL DEFAULT '排',
+            theme_preset TEXT NOT NULL DEFAULT 'journal'
         );
 
         CREATE TABLE IF NOT EXISTS posts (
@@ -55,10 +65,10 @@ def init_db():
             title TEXT NOT NULL,
             excerpt TEXT NOT NULL DEFAULT '',
             content_md TEXT NOT NULL,
-            category TEXT NOT NULL DEFAULT '校園日常',
+            category TEXT NOT NULL DEFAULT '排球日常',
             tags TEXT NOT NULL DEFAULT '[]',
-            mood TEXT NOT NULL DEFAULT '☀️ 充實',
-            cover_theme TEXT NOT NULL DEFAULT 'sage',
+            mood TEXT NOT NULL DEFAULT '🏐 熱血',
+            cover_theme TEXT NOT NULL DEFAULT 'terracotta',
             cover_image TEXT NOT NULL DEFAULT '',
             word_count INTEGER NOT NULL DEFAULT 0,
             reading_time INTEGER NOT NULL DEFAULT 1,
@@ -82,7 +92,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS explorations (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
-            category TEXT NOT NULL DEFAULT '跨領域技能',
+            category TEXT NOT NULL DEFAULT '排球突破',
             description TEXT NOT NULL DEFAULT '',
             status TEXT NOT NULL DEFAULT 'planned',
             progress INTEGER NOT NULL DEFAULT 0,
@@ -99,29 +109,40 @@ def init_db():
             title TEXT NOT NULL,
             description TEXT NOT NULL DEFAULT '',
             tag TEXT NOT NULL DEFAULT '成長里程碑',
-            icon TEXT NOT NULL DEFAULT '🌱',
+            icon TEXT NOT NULL DEFAULT '🏐',
             sort_order INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL
         );
         """
     )
 
+    # Smooth migration for older databases
+    _ensure_column(cur, "settings", "issue_tag", "TEXT NOT NULL DEFAULT 'VOLLEYBALL · 國三 × 國二'")
+    _ensure_column(cur, "settings", "hero_title", "TEXT NOT NULL DEFAULT '在球場上全力起跳，\n也在生活裡寫下閃亮的成長。'")
+    _ensure_column(cur, "settings", "theme_preset", "TEXT NOT NULL DEFAULT 'journal'")
+
     # Seed settings if empty
     cur.execute("SELECT COUNT(*) FROM settings")
     if cur.fetchone()[0] == 0:
         cur.execute(
             """
-            INSERT INTO settings (id, site_title, subtitle, author_name, author_role, author_bio, weekly_goal, avatar_text)
-            VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO settings (
+                id, site_title, issue_tag, hero_title, subtitle,
+                author_name, author_role, author_bio, weekly_goal, avatar_text, theme_preset
+            )
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                "拾光札記",
-                "校園生活與多元探索的成長實驗室",
-                "林知夏",
-                "大學生 · 跨領域好奇心實驗者",
-                "在圖書館的午後、社團排練的夜晚與獨自搭車的周末裡，用文字把每一次微小的好奇、嘗試與成長留下痕跡。",
+                "拾光排球札記",
+                "VOLLEYBALL · 國三 × 國二",
+                "在球場上全力起跳，\n也在生活裡寫下閃亮的成長。",
+                "國三 × 國二女排女孩的校園日常與多元探索",
+                "國三學姊 × 國二學妹",
+                "國中女排校隊 · 場上拚搏與課餘探索",
+                "從清晨體育館的哨聲、放學後的魚躍救球，到段考前的互助筆記與週末小探索，我們用文字記錄國中排球隊最熱血、也最溫柔的青春。",
                 3,
-                "夏",
+                "排",
+                "journal",
             ),
         )
 
@@ -141,154 +162,141 @@ def seed_sample_data(conn):
     sample_posts = [
         {
             "days_ago": 0,
-            "title": "為什麼我決定開始「公開寫作」：給大學下半場的一份溫柔承諾",
-            "excerpt": "以前總覺得要等到足夠厲害才能動筆，後來才明白，正是持續記錄的過程，才讓我慢慢長出自己的觀點與節奏。",
+            "title": "為什麼我們國三和國二一起開了這個部落格：把練球與青春都好好留下來",
+            "excerpt": "每次練完球總是累到只想躺平，但回頭看才發現，那些一起流汗、喊聲和偷笑的日子，如果沒有寫下來就太可惜了。",
             "category": "成長反思",
-            "tags": ["輸出習慣", "大學生活", "自我覺察"],
-            "mood": "🌱 突破",
-            "cover_theme": "sage",
-            "is_featured": 1,
-            "content_md": """## 從「完美主義」到「先寫再說」
-
-這學期最讓我焦慮的一件事，不是期末考，而是發現自己每天吸收了大量的資訊——Podcast、課堂簡報、電子報、社團討論——但一個月後回頭看，卻幾乎說不出自己真正消化了什麼。
-
-> 「沒有輸出的輸入，就像沒有索引的圖書館，書架很滿，卻找不到真正屬於自己的那一頁。」
-
-於是我在筆記本第一頁寫下了三個原則：
-
-1. **不追求長篇大論**：哪怕今天只有 200 字的課堂靈感，也是一次有效的輸出。
-2. **記錄過程而非完美結果**：失敗的專案、半途而廢的嘗試，往往比光鮮的成果更有回顧價值。
-3. **每週至少三次打卡**：用溫和的節奏累積複利，而不是靠一時的熱血透支。
-
-## 接下來我想在這裡寫些什麼
-
-- **校園日常**：圖書館窗邊的光影、深夜趕報告的咖啡香、和朋友散步聊出的點子。
-- **多元探索**：旁聽外系課程、黑客松初體驗、底片攝影與週末小旅行。
-- **讀書與思考**：把打動我的段落轉化成能用在生活裡的行動小實驗。
-
-希望一年後的自己重新打開這個部落格時，能透過這些文字，清楚看見一路走來的軌跡。""",
-        },
-        {
-            "days_ago": 3,
-            "title": "首次跨系參加 24 小時黑客松：我們在凌晨三點學會的事",
-            "excerpt": "和三位原本不熟的夥伴組隊，從零開始做出一個校園剩食共享原型。沒拿到大獎，卻收穫了滿滿的跨領域溝通經驗。",
-            "category": "多元探索",
-            "tags": ["黑客松", "跨領域", "團隊合作"],
-            "mood": "🔥 熱血",
+            "tags": ["女排日常", "輸出習慣", "學姊學妹"],
+            "mood": "🏐 熱血",
             "cover_theme": "terracotta",
             "is_featured": 1,
-            "content_md": """## 跨出舒適圈的週末冒險
+            "content_md": """## 球場上的默契，也想延續到文字裡
 
-報名黑客松的時候其實很猶豫，畢竟我的程式能力還在摸索階段。但抱著「大不了就去觀摩與交朋友」的心態，我還是在截止前十分鐘按下了送出。
+身為國三和國二的排球隊員，我們平常的生活幾乎被**晨練、上課、放學練球、段考和寫作業**塞得滿滿的。國三學姊正面臨會考倒數和最後一年的聯賽，國二學妹則剛開始接下主力位置、學著在場上大聲指揮。
 
-### 隊伍組成與分工
+> 「每一顆救起來的球都有痕跡，每一次寫下來的想法，也會變成以後最珍貴的加油站。」
 
-我們這組剛好湊齊了四個不同科系：
-- **資工系**：負責後端 API 與即時地圖串接
-- **設計系**：負責介面原型與簡報視覺
-- **企管系**：負責訪談校園店家與商業模式梳理
-- **我**：協助整理使用者旅程、撰寫前端頁面與上台 Demo
+所以我們約定好，把這個部落格當成共同的**成長手帳**：
 
-### 最難忘的瞬間
+1. **練球復盤**：記下今天接發球哪裡穩了、舉球節奏怎麼配合得更順。
+2. **課業與生活**：分享考前衝刺的小方法、喜歡的書和音樂，還有校園裡的可愛小事。
+3. **多元探索**：除了排球，我們也想試試攝影、手繪海報、烘焙和各種新鮮事！
 
-凌晨三點，就在大家快被接連不斷的 Bug 擊垮時，設計系夥伴泡了四杯熱可可，我們乾脆把白板擦掉重畫，砍掉三個華而不實的功能，專注把「一鍵領取校內惜食餐盒」的核心流程做到順暢。
+## 給自己的小小約定
 
-```text
-MVP 核心原則：
-少做三個不確定的功能 > 多做好一個真正解決痛點的流程
-```
-
-這次經驗讓我深刻體會到，**多元背景的價值不在於每個人都會同樣的事，而在於能用不同視角把盲點照亮**。""",
+不一定要寫很長，哪怕今天練完球只寫下 150 字的心得或三句靈感打卡，只要持續累積，就能在熱力圖上看到自己一路發光的軌跡！""",
         },
         {
-            "days_ago": 7,
-            "title": "校園秋日散步地圖：五個適合帶著筆記本發呆的秘密角落",
-            "excerpt": "當讀書效率降到零的時候，換個空間往往是最好的解藥。整理了五個我私藏的校內靈感基地。",
-            "category": "校園日常",
-            "tags": ["校園風景", "生活美學", "筆記本"],
-            "mood": "☀️ 充實",
-            "cover_theme": "ochre",
-            "is_featured": 0,
-            "content_md": """## 空間會悄悄改變思考的質地
+            "days_ago": 2,
+            "title": "縣市聯賽預賽復盤：第二局落後 6 分逆轉，我們靠的是「不放棄的喊聲」",
+            "excerpt": "原本以為第二局要被對手拉開了，結果學妹一記超穩的接發球加上連續發球得分，把全隊氣勢整個拉回來！",
+            "category": "排球日常",
+            "tags": ["聯賽紀錄", "團隊默契", "逆轉勝"],
+            "mood": "🔥 突破",
+            "cover_theme": "sage",
+            "is_featured": 1,
+            "content_md": """## 比分落後時，場上最需要的是安定的聲音
 
-在同樣的書桌前坐久了，思緒很容易變得僵硬。這學期我刻意每週挑一天「換地方寫筆記」，意外收集了一張屬於自己的校園散步地圖：
+這場預賽第二局中段，我們一度以 `11:17` 落後，大家的腳步明顯變重、發球也有點緊繃。教練叫暫停的時候沒有罵人，只說了一句：
 
-### 1. 總圖書館四樓西側窗台
-下午四點左右陽光會斜斜灑在木桌上，看出去是一排楓香樹。最適合寫反思文章或整理讀書摘錄。
+> 「看彼此的眼睛，把下一顆一傳送高，我們一分一分咬回來！」
 
-### 2. 舊文學院中庭的石階
-下課後人潮散去，中庭特別安靜。帶一杯無糖紅茶和一本科普書，常常一坐就是兩個小時。
+### 轉折點的三個關鍵
 
-### 3. 生態池旁的木棧道
-微風吹過水面的聲音有種神奇的鎮定效果，適合在腦袋打結時來這裡散步十分鐘。
+- **國二自由球員的魚躍救球**：那顆原本要落地的吊球被硬生生救起來，整個場邊尖叫到快掀翻體育館屋頂。
+- **國三舉球員的冷靜配球**：連續兩球果斷背飛給快攻，成功打亂對方的雙人攔網。
+- **板凳區不停歇的加油歌**：每次得分大家圍成圈擊掌，緊張感一下就變成滿滿的信任。
 
-### 4. 學生活動中心頂樓陽台
-社團練完團後最愛來這裡吹風看夜景，很多瘋狂的活動企劃都是在這張長椅上誕生的。
+### 下週訓練調整清單
 
-### 5. 校門口巷內的獨立小咖啡館
-雖然嚴格來說在校外三分鐘路程，但老闆選的黑膠爵士樂總能讓我進入心流狀態。""",
+1. 模擬 18 分後的關鍵發球抗壓練習
+2. 加強二傳與大砲位修正球的溝通暗號
+3. 賽後確實做好 15 分鐘伸展與冰敷
+
+贏下賽末點大家抱在一起跳的時候，真的覺得平常跑的每一趟折返跑都值得了！""",
         },
         {
-            "days_ago": 12,
-            "title": "《原子習慣》實踐一個月筆記：如何讓「每天寫 15 分鐘」毫不費力",
-            "excerpt": "把書中的提示、渴望、回應、獎賞四法則套用在寫作上，發現關鍵不是意志力，而是降低啟動阻力。",
-            "category": "讀書筆記",
-            "tags": ["閱讀摘錄", "習慣養成", "效率實驗"],
+            "days_ago": 6,
+            "title": "國三會考衝刺 × 放學練球：我們整理出來的「不熬夜時間表」",
+            "excerpt": "很多人問練校隊會不會影響功課，其實時間越緊，反而越學會把每一段零碎時間用得剛剛好的方法。",
+            "category": "讀書與會考",
+            "tags": ["時間管理", "會考筆記", "練球平衡"],
             "mood": "☕ 沉澱",
             "cover_theme": "slate",
             "is_featured": 0,
-            "content_md": """## 為什麼靠熱血維持習慣總是撐不過兩週？
+            "content_md": """## 練球不是讀書的阻力，而是專注力的開關
 
-讀完《原子習慣》後，我決定拿「培養寫作輸出習慣」當作第一個實驗對象。過去失敗的原因，是因為我把目標定成「每週寫一篇兩千字長文」，結果每次打開電腦壓力都大到想滑手機。
+以前段考前都會超焦慮，覺得練完球回家都七點了，書一定念不完。後來國三學姊帶著國二學妹一起調整節奏，發現只要抓對節點，效率反而比假日發呆一整天高很多：
 
-### 我的四個微調實驗
+### 我們的平日節奏表
 
-1. **讓提示顯而易見**：把這個部落格設成瀏覽器開機首頁，每天晚上 10 點設一個溫和提醒。
-2. **讓習慣有吸引力**：寫作時一定搭配一杯溫熱的焙茶與固定的 Lo-fi 歌單。
-3. **讓行動輕而易舉**：規定自己只要寫滿「三句話」就算打卡成功，反而經常寫著寫著就停不下來。
-4. **讓獎賞令人滿足**：每次完成打卡，看著熱力圖亮起一個新的暖色方塊，內心會有很踏實的成就感。
+- **早自習前 15 分鐘**：背 10 個英文單字或看一頁理化重點公式。
+- **午休前 10 分鐘**：把早上課堂最容易錯的 2 題數學抄進錯題本，然後安心趴下睡午覺。
+- **放學練球 16:15–18:00**：全心投入球場，把腦袋的考試壓力隨著汗水全部排空。
+- **晚上 19:30–21:30**：用 25 分鐘番茄鐘衝兩輪主科，22:00 前一定收書包準備睡覺！
 
-> 兩分鐘法則的精髓在於：你必須先成為「每天都會出現在書桌前的人」，才能談如何寫得更好。""",
+> 充足的睡眠不只會長高、讓跳躍力更好，也能讓白天的記憶力更清楚。""",
         },
         {
-            "days_ago": 19,
-            "title": "旁聽《視覺傳達與敘事》筆記：原來排版也是說故事的一種語言",
-            "excerpt": "身為外系生鼓起勇氣寫信給教授加簽，一學期下來徹底改變了我對留白、字距與資訊層級的敏銳度。",
+            "days_ago": 11,
+            "title": "校園小角落攝影實驗：用手機拍下黃昏五點半的排球場光影",
+            "excerpt": "練完球收拾球車時抬頭一看，夕陽把球網和操場跑道染成溫柔的橘金色，順手開啟了我們的多元探索小企劃。",
             "category": "多元探索",
-            "tags": ["旁聽課", "設計思考", "美感培養"],
+            "tags": ["手機攝影", "校園風景", "黃昏球場"],
             "mood": "✨ 靈感",
+            "cover_theme": "ochre",
+            "is_featured": 0,
+            "content_md": """## 除了打球，我們也想練習「觀察生活」
+
+美術課老師教我們「三分構圖法」和「逆光剪影」，這週放學收球時我們就拿手機在室外球場試拍了十幾張：
+
+### 最喜歡的三個畫面
+
+1. **球網上的夕陽格紋**：蹲低從下往上拍，天空的橘粉色穿過網格特別像日系青春電影。
+2. **排球車與運動鞋排排站**：一字排開的球鞋雖然都有磨損痕跡，但每雙都超有故事感。
+3. **跑道邊的鳳凰木影子**：風吹過的時候影子晃來晃去，大家笑說這就是下課最療癒的時刻。
+
+下次我們打算挑戰幫每位隊友拍一張專屬的「球場背影照」，等國三畢業時做成一本紀念小冊子！""",
+        },
+        {
+            "days_ago": 16,
+            "title": "給國二學妹的悄悄話：剛接下先發位置會緊張，其實超正常的！",
+            "excerpt": "記得去年剛升國二第一次打正式比賽，發球時手抖到差點拋歪。想把這一年學到的心情整理送給正在努力的妳們。",
+            "category": "校園生活",
+            "tags": ["學姊學妹", "心態調整", "排球女孩"],
+            "mood": "🌱 成長",
             "cover_theme": "clay",
             "is_featured": 0,
-            "content_md": """## 跨系選課帶來的意外視野
+            "content_md": """## 失誤一球沒關係，重要的是下一球還敢要球
 
-這學期最值得的決定，就是去設計學院旁聽《視覺傳達與敘事》。第一堂課老師沒有教軟體操作，而是讓我們帶一本最喜歡的雜誌，用描圖紙把版面上的「留白區域」全部塗黑。
+昨天練習賽結束，看到國二學妹因為一顆接發球失誤偷偷紅了眼眶。其實國三學姊去年也是一模一樣，總覺得自己沒接好就害全隊丟分。
 
-### 三個打破我原有認知的收穫
+### 三個讓自己快點穩下來的小儀式
 
-- **留白不是浪費空間**：適當的呼吸感反而能引導讀者的視線停留。
-- **字體有自己的情緒**：明體與襯線字適合敘事與沉澱，無襯線字適合清爽的介面與導航。
-- **少即是多**：一張簡報如果每個重點都加粗又換色，等於沒有任何重點。
+- **深呼吸拍兩下手掌**：把剛才那一球的懊惱留在原地，不要帶進下一球。
+- **主動喊出「我的！」**：聲音喊出來，身體反而會自然動起來。
+- **看一眼身邊的隊友**：排球是六個人的運動，沒人需要一個人扛下全部。
 
-這堂課不只讓我做分組報告的簡報質感大幅提升，更直接影響了我設計這個個人部落格的視覺方向——溫暖、耐讀、像翻開一本紙本手帳。""",
+看著你們從一開始連低手對牆都接不到十下，到現在可以跟學姊打出漂亮的快攻配合，真的進步超多！我們一起繼續加油 🏐""",
         },
         {
-            "days_ago": 27,
-            "title": "用 Python 與 SQLite 親手打造自己的數位花園",
-            "excerpt": "比起套用現成的社群平台，我想擁有一個完全屬於自己、資料握在手裡、能隨著需求進化的部落格空間。",
-            "category": "專案實驗",
-            "tags": ["Python", "SideProject", "數位花園"],
-            "mood": "✨ 靈感",
+            "days_ago": 23,
+            "title": "週末烘焙初體驗：幫排球隊做出 20 顆手工檸檬瑪德蓮當賽前點心",
+            "excerpt": "趁著沒有晨練的星期六下午，三個人擠在廚房裡秤麵粉、刨檸檬皮，雖然第一盤烤得有點焦，但第二盤香氣超犯規！",
+            "category": "多元探索",
+            "tags": ["週末烘焙", "隊友日常", "生活實驗"],
+            "mood": "☀️ 開心",
             "cover_theme": "sage",
             "is_featured": 0,
-            "content_md": """## 為什麼想自己寫一個部落格後端？
+            "content_md": """## 走出球場的另一種團隊合作
 
-社群媒體的演算法很擅長製造即時回饋，卻不太適合安靜地累積長期思考。我想做一個介於「紙本手帳」與「個人網站」之間的數位花園：
+家政課做完杯子蛋糕後大家整個迷上烘焙，這個週末決定挑戰清爽的**檸檬瑪德蓮**，打算星期一帶去學校當練球後的能量點心。
 
-- 所有文章與探索紀錄都存在本地的 `SQLite` 資料庫裡，隨時可以備份與匯出。
-- 加入專屬的**寫作熱力圖**，提醒自己保持輸出的節奏。
-- 把**多元探索清單**跟部落格整合在一起，完成一項新體驗後就能順手寫成文章留念。
+### 廚房裡的小插曲
 
-動手做的過程中雖然踩了不少排版與 API 串接的坑，但當第一篇文章成功寫入資料庫並渲染出來的那一刻，真的非常有成就感！""",
+- 有人把糖粉誤認成低筋麵粉，還好開動前先偷舔了一口發現甜甜的！
+- 第一次烤忘記預熱夠久，小肚子沒有鼓起來；調整溫度到 180 度烤 11 分鐘後，第二盤成功烤出超可愛的凸肚臍！
+
+禮拜一練完球大家一人拿一顆配冰豆漿，一致通過下次要挑戰抹茶和巧克力口味！""",
         },
     ]
 
@@ -328,39 +336,30 @@ MVP 核心原則：
             (post_dt.isoformat(), wc, f"發布文章《{p['title']}》", pid, iso_ts),
         )
 
-    # Seed realistic daily writing check-ins across the last 120 days (including an active 5-day streak ending today!)
+    # Seed realistic daily writing check-ins across the last ~100 days (active streak ending today)
     checkin_patterns = [
-        (1, 280, "整理旁聽課的版面設計筆記，嘗試畫了三張手繪草圖。"),
-        (2, 195, "在總圖西側窗邊寫下本週反思，順便列了下個月書單。"),
-        (4, 340, "記錄社團開會討論成果展主題的點子與分工。"),
-        (5, 160, "摘錄 Podcast 中關於跨領域學習的兩段啟發。"),
-        (8, 220, "寫完黑客松復盤草稿，補充了團隊合作的體悟。"),
-        (10, 410, "整理期中考後時間管理調整心得。"),
-        (11, 180, "讀完《原子習慣》第三章，記錄環境設計小技巧。"),
-        (14, 260, "周末搭公車去美術館看展，隨手寫下觀展心得。"),
-        (15, 310, "練習用 Markdown 整理課堂專案文件。"),
-        (17, 145, "睡前十分鐘自由書寫：這週最感謝的三件小事。"),
-        (21, 520, "撰寫攝影社外拍紀錄與底片色彩心得。"),
-        (23, 210, "構思校園探索清單的新目標。"),
-        (24, 290, "整理英語口說練習筆記與新學到的表達。"),
-        (28, 380, "完成個人部落格資料庫架構草圖。"),
-        (31, 190, "圖書館午後隨筆：秋天的第一陣微風。"),
-        (33, 450, "讀書會導讀大綱撰寫與討論紀錄。"),
-        (36, 230, "記錄一次失敗的料理實驗，意外很好笑。"),
-        (39, 320, "整理大三上學期的學習重心與目標清單。"),
-        (42, 510, "撰寫獨立書店探訪札記。"),
-        (45, 270, "練習寫一封給未來自己的信。"),
-        (49, 360, "整理心理學導論課堂有趣的記憶實驗案例。"),
-        (52, 180, "記錄操場夜跑 5 公里後的思緒沉澱。"),
-        (56, 420, "完成一份社團活動企劃書初稿。"),
-        (60, 295, "週末小旅行打包清單與行前期待。"),
-        (64, 540, "花東三天兩夜火車旅行遊記初稿。"),
-        (68, 210, "整理旅行拍回來的 36 張底片故事。"),
-        (73, 330, "寫下對新學期跨領域選課的期待清單。"),
-        (79, 260, "讀完一本散文集，摘錄喜歡的句子。"),
-        (85, 390, "暑期自主學習 Python 專題總結。"),
-        (92, 240, "嘗試用番茄鐘工作法完成閱讀任務的心得。"),
-        (98, 310, "和高中好友喝咖啡敘舊後的成長感觸。"),
+        (1, 210, "放學加練 30 顆跳發，手臂痠但發球過網率比上週穩很多！"),
+        (3, 185, "和國三學姊一起整理理化錯題本，順便練習舉球手型。"),
+        (4, 240, "晨練體能跑完 8 圈操場，意外發現呼吸節奏抓得比以前順。"),
+        (5, 160, "記下今天國文課老師分享的散文句子，覺得超適合拿來寫比賽心得。"),
+        (7, 290, "跟隊友在合作社買豆漿聊天，討論校慶園遊會攤位點子。"),
+        (9, 220, "整理第二次段考英文單字與閱讀測驗易錯題筆記。"),
+        (10, 175, "練習接扣球防禦站位，記住膝蓋要再壓低一點。"),
+        (13, 310, "寫下友誼賽賽後復盤：二傳修正球的角度抓得更準了。"),
+        (14, 190, "幫排球隊海報手繪排球女孩插圖草稿！"),
+        (18, 260, "看完一場女排職業賽精華，把喜歡的快攻戰術畫在筆記本裡。"),
+        (20, 205, "段考前晚讀書打卡：完成數學兩回考古題＋伸展 15 分鐘。"),
+        (22, 340, "記錄週末烘焙食譜筆記，下次想試做布朗尼給隊友吃。"),
+        (26, 230, "體育課班際排球賽當裁判初體驗，學會從另一種角度看比賽。"),
+        (29, 195, "整理國二、國三練球加油口號清單。"),
+        (33, 280, "寫完閱讀心得《排球少年教會我們的事》草稿。"),
+        (37, 210, "早自習默寫完兩篇文言文，放學練完球超有成就感。"),
+        (41, 350, "記下校外友誼賽認識別校隊友的可愛互動。"),
+        (46, 245, "練習用手機慢動作錄影檢視自己扣球起跳步伐。"),
+        (51, 295, "暑假集訓結束小總結：大家曬黑一圈但默契大升級！"),
+        (58, 320, "寫下新學期的排球目標與課業平衡計畫。"),
+        (65, 220, "和隊友去圖書館自習一下午，一起完成暑假作業。"),
+        (72, 275, "記錄第一次成功打出直線扣球的開心瞬間！"),
     ]
 
     for days_ago, wc, note in checkin_patterns:
@@ -373,92 +372,92 @@ MVP 核心原則：
             (dt.isoformat(), wc, note, f"{dt.isoformat()}T21:15:00"),
         )
 
-    # Seed diverse campus explorations (Bucket List)
+    # Seed diverse campus & volleyball explorations (Bucket List)
     sample_explorations = [
         (
-            "參加一次 24 小時跨領域黑客松",
-            "跨領域技能",
-            "找不同科系的夥伴組隊，體驗從零發想、實作原型到上台簡報的完整高壓衝刺。",
-            "completed",
-            100,
-            "2026 秋",
-            (today - timedelta(days=3)).isoformat(),
+            "縣市排球聯賽闖進前四強並拍下全隊大合照",
+            "排球突破",
+            "國三學姊最後一年聯賽 × 國二學妹主力合體，把平常晨練與放學的默契完整發揮出來！",
+            "in_progress",
+            70,
+            "本學期",
+            None,
             post_ids[1],
         ),
         (
-            "旁聽一門完全不同學院的創意課程",
-            "跨領域技能",
-            "去設計學院旁聽《視覺傳達與敘事》，培養版面美感與視覺說故事的能力。",
+            "連續 10 顆定點發球精準落點挑戰",
+            "排球突破",
+            "每天練球結束多練 15 分鐘發球，穩定把球送到對方後排角落。",
+            "in_progress",
+            60,
+            "本學期",
+            None,
+            None,
+        ),
+        (
+            "用手機完成《黃昏球場》12 張校園攝影集",
+            "興趣探索",
+            "學習光影構圖，把體育館、球網、運動鞋和隊友的背影記錄成青春相簿。",
+            "in_progress",
+            45,
+            "這學年",
+            None,
+            post_ids[3],
+        ),
+        (
+            "親手烘焙手作點心慰勞全隊隊友",
+            "隊友回憶",
+            "利用週末一起學做檸檬瑪德蓮和餅乾，當作賽前和練球後的能量補給！",
             "completed",
             100,
-            "2026 秋",
-            (today - timedelta(days=19)).isoformat(),
-            post_ids[4],
+            "本學期",
+            (today - timedelta(days=23)).isoformat(),
+            post_ids[5],
         ),
         (
-            "建立個人部落格並連續輸出 30 天",
-            "個人挑戰",
-            "親手打造有後端的個人數位花園，養成每天至少寫下 150 字思考紀錄的習慣。",
+            "建立國三 × 國二互助讀書會，段考全員進步",
+            "學習挑戰",
+            "分享數學與理化錯題本、考前兩週一起在圖書館自習，兼顧課業與排球！",
             "in_progress",
-            65,
-            "2026 秋",
-            None,
-            post_ids[0],
-        ),
-        (
-            "用一捲底片相機記錄校園四季角落",
-            "閱讀與藝術",
-            "學習手動測光與構圖，把圖書館、操場與林蔭大道的光影洗成實體相片集。",
-            "in_progress",
-            50,
-            "2026-2027",
+            55,
+            "本學期",
             None,
             post_ids[2],
         ),
         (
-            "在系上或社團主辦一場 15 人小型讀書分享會",
-            "社團活動",
-            "策劃主題書單、設計引導提問，練習當一位能激發對話的主持人。",
+            "設計一張專屬我們女排隊的手繪加油海報與隊徽",
+            "興趣探索",
+            "結合美術課學到的字體設計與插畫，在校慶或比賽場邊掛出專屬應援布條。",
+            "planned",
+            20,
+            "下學期",
+            None,
+            None,
+        ),
+        (
+            "在校園運動會或園遊會一起策劃趣味攤位",
+            "校園生活",
+            "和班上同學與排球隊友一起發想好玩的小遊戲或手工飲品攤，留下熱血回憶。",
+            "planned",
+            10,
+            "本學年",
+            None,
+            None,
+        ),
+        (
+            "完成 30 天寫作打卡計畫，記錄成長與思考",
+            "學習挑戰",
+            "養成每天至少寫下三句觀察或練球反思的輸出習慣，讓文字成為自己的超能力。",
             "in_progress",
-            35,
-            "2027 春",
+            50,
+            "本學期",
             None,
-            None,
-        ),
-        (
-            "獨自搭區間車完成一趟三天兩夜東海岸慢旅",
-            "城市與旅行",
-            "不排滿行程，只帶一本書和速寫本，在海邊小鎮放慢腳步與自己對話。",
-            "completed",
-            100,
-            "2026 夏",
-            (today - timedelta(days=64)).isoformat(),
-            None,
-        ),
-        (
-            "挑戰一場半程馬拉松或校園接力賽",
-            "個人挑戰",
-            "循序漸進每週跑三次操場，建立穩定體能並享受專注呼吸的節奏。",
-            "planned",
-            15,
-            "2027 春",
-            None,
-            None,
-        ),
-        (
-            "訪談三位學長姐或獨立創作者並寫成專欄",
-            "閱讀與藝術",
-            "好奇他們如何摸索職涯與生活選擇，練習準備訪綱、深度傾聽與人物書寫。",
-            "planned",
-            0,
-            "2027 春",
-            None,
-            None,
+            post_ids[0],
         ),
     ]
 
     for idx, exp in enumerate(sample_explorations):
-        created_ts = (today - timedelta(days=70 - idx * 7)).isoformat() + "T12:00:00"
+        created_ts = (today - timedelta(days=60 - idx * 6)).isoformat() + "T12:00:00"
         cur.execute(
             """
             INSERT INTO explorations (title, category, description, status, progress, target_term, completed_at, reflection_post_id, created_at)
@@ -471,42 +470,42 @@ MVP 核心原則：
     sample_milestones = [
         (
             f"{today.year}.{today.month:02d}",
-            "啟動《拾光札記》公開輸出計畫",
-            "親手完成具備寫作熱力圖與探索清單的個人部落格，正式開啟長期寫作實驗。",
+            "開啟《拾光排球札記》青春部落格",
+            "國三學姊與國二學妹一起開始用文字記錄練球日常、段考甘苦與課餘多元探索。",
             "輸出習慣",
             "✍️",
             1,
         ),
         (
             f"{today.year}.{(today.month - 1) if today.month > 1 else 12:02d}",
-            "完成人生第一次跨系黑客松",
-            "與設計、資工、企管夥伴合作 24 小時完成校園惜食原型，克服上台簡報恐懼。",
-            "跨領域突破",
-            "🚀",
+            "縣市聯賽預賽落後 6 分逆轉勝",
+            "全隊不放棄的喊聲與漂亮救球逆轉戰局，成為這個學期最熱血的比賽回憶！",
+            "排球突破",
+            "🏐",
             2,
         ),
         (
             f"{today.year}.09",
-            "大三新學期：開始跨學院旁聽設計課",
-            "主動寫信向設計系教授申請旁聽，打開視覺敘事與版面排版的新視窗。",
-            "多元學習",
-            "🎨",
+            "新學期開學：國三帶領國二組成全新先發陣容",
+            "學姊開始分享場上指揮與配球經驗，學妹勇敢接下先發任務，默契越練越好。",
+            "團隊成長",
+            "🌱",
             3,
         ),
         (
-            f"{today.year}.07",
-            "完成首次獨自火車東海岸慢旅",
-            "三天兩夜不趕景點，在海邊小店寫完半本隨身筆記，學會享受獨處的自在。",
-            "獨立探索",
-            "🚂",
+            f"{today.year}.08",
+            "完成 14 天暑期女排魔鬼集訓",
+            "每天頂著大太陽練習接發球與體能，雖然曬黑一圈但全隊感情更緊密了！",
+            "熱血集訓",
+            "🔥",
             4,
         ),
         (
-            f"{today.year}.05",
-            "擔任社團年度成果展策劃與文書",
-            "從零統籌文案與活動流程，累積了與超過 20 位夥伴協作溝通的寶貴經驗。",
-            "校園參與",
-            "🌿",
+            f"{today.year}.06",
+            "期末同樂會與手作點心分享日",
+            "考完期末考後全隊一起聚餐、交換手寫加油小卡，約好新學年繼續一起拚！",
+            "隊友回憶",
+            "✨",
             5,
         ),
     ]
@@ -525,7 +524,6 @@ def get_habit_stats(conn):
     today = date.today()
     cur = conn.cursor()
 
-    # Aggregate writing logs by date
     cur.execute(
         """
         SELECT log_date, SUM(word_count) as total_words, COUNT(*) as entry_count,
@@ -549,7 +547,6 @@ def get_habit_stats(conn):
     active_dates = sorted(by_date.keys())
     active_set = set(active_dates)
 
-    # Current streak: allow today or yesterday as starting anchor
     current_streak = 0
     cursor_day = today
     if cursor_day.isoformat() not in active_set:
@@ -558,7 +555,6 @@ def get_habit_stats(conn):
         current_streak += 1
         cursor_day -= timedelta(days=1)
 
-    # Longest streak
     longest_streak = 0
     running = 0
     prev_d = None
@@ -572,7 +568,6 @@ def get_habit_stats(conn):
             longest_streak = running
         prev_d = d
 
-    # This week (Monday to Sunday)
     week_start = today - timedelta(days=today.weekday())
     week_days_logged = sum(
         1
@@ -599,8 +594,6 @@ def get_habit_stats(conn):
     row_goal = cur.fetchone()
     weekly_goal = row_goal["weekly_goal"] if row_goal else 3
 
-    # Build 20-week calendar heatmap aligned to Sunday-Saturday columns (140 days ending on Saturday of current week or today)
-    # Align grid start to Sunday roughly 19 weeks ago so today sits cleanly in the last column
     days_since_sunday = (today.weekday() + 1) % 7
     current_week_sunday = today - timedelta(days=days_since_sunday)
     grid_start = current_week_sunday - timedelta(weeks=19)
@@ -626,7 +619,7 @@ def get_habit_stats(conn):
         heatmap.append(
             {
                 "date": ds,
-                "weekday": (d.weekday() + 1) % 7,  # 0=Sun .. 6=Sat
+                "weekday": (d.weekday() + 1) % 7,
                 "month": d.month,
                 "day": d.day,
                 "words": words,
@@ -637,7 +630,6 @@ def get_habit_stats(conn):
             }
         )
 
-    # Recent check-in logs
     cur.execute(
         """
         SELECT id, log_date, word_count, entry_type, note, post_id, created_at
