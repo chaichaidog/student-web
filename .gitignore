@@ -1,0 +1,19 @@
+# Python virtual environment & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Local SQLite database & user uploads
+blog.db
+blog.db-journal
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拾光札記 · 校園生活與多元探索</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Sticky Editorial Masthead -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <a href="#overview" class="brand" id="brandLink">
+        <span class="brand-stamp" id="navAvatarStamp">夏</span>
+        <div class="brand-text">
+          <span class="brand-title" id="navSiteTitle">拾光札記</span>
+          <span class="brand-issue" id="navIssueTag">CAMPUS JOURNAL · 2026</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="主導覽">
+        <a href="#overview" class="nav-link active" data-section="overview">總覽</a>
+        <a href="#habit" class="nav-link" data-section="habit">輸出打卡</a>
+        <a href="#articles" class="nav-link" data-section="articles">札記文章</a>
+        <a href="#explorations" class="nav-link" data-section="explorations">多元探索</a>
+        <a href="#timeline" class="nav-link" data-section="timeline">成長軌跡</a>
+      </nav>
+
+      <div class="masthead-actions">
+        <button class="btn btn-icon" id="openSettingsBtn" title="個人化設定" aria-label="個人化設定">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button class="btn btn-primary" id="openComposerBtn">
+          <span>✍️ 寫新文章</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Editorial Hero & Output Habit Overview -->
+    <section id="overview" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="kicker-row">
+            <span class="kicker-dot"></span>
+            <span class="kicker-text" id="heroSubtitle">校園生活與多元探索的成長實驗室</span>
+          </div>
+          <h1 class="hero-title" id="heroTitle">
+            把每一次好奇與嘗試，<br />寫成看得見的成長軌跡。
+          </h1>
+          <p class="hero-bio" id="heroBio">
+            在圖書館的午後、社團排練的夜晚與獨自搭車的周末裡，用文字把每一次微小的好奇、嘗試與成長留下痕跡。
+          </p>
+
+          <div class="author-strip">
+            <div class="author-seal" id="heroAvatarSeal">夏</div>
+            <div>
+              <div class="author-name" id="heroAuthorName">林知夏</div>
+              <div class="author-role" id="heroAuthorRole">大學生 · 跨領域好奇心實驗者</div>
+            </div>
+          </div>
+
+          <div class="hero-cta-row">
+            <button class="btn btn-primary btn-lg" id="heroWriteBtn">✍️ 開始今日輸出</button>
+            <a href="#explorations" class="btn btn-outline btn-lg">🧭 瀏覽多元探索清單</a>
+          </div>
+        </div>
+
+        <!-- Tactile Notebook Card: Writing Habit Dashboard -->
+        <aside class="habit-card">
+          <div class="washi-tape" aria-hidden="true"></div>
+          <div class="habit-card-header">
+            <div>
+              <span class="mono-label">OUTPUT HABIT TRACKER</span>
+              <h2 class="habit-card-title">本週輸出手帳</h2>
+            </div>
+            <span class="today-pill" id="todayStatusPill">今日已打卡 ✓</span>
+          </div>
+
+          <div class="streak-banner">
+            <div class="streak-main">
+              <span class="streak-flame" aria-hidden="true">🔥</span>
+              <div>
+                <div class="streak-number-row">
+                  <span class="streak-num" id="statCurrentStreak">0</span>
+                  <span class="streak-unit">天連續輸出</span>
+                </div>
+                <div class="streak-sub" id="statLongestStreak">歷史最長紀錄 0 天 · 累積活躍 0 天</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="weekly-progress-box">
+            <div class="weekly-progress-head">
+              <span>本週輸出進度</span>
+              <span class="mono-strong" id="statWeeklyText">0 / 3 天</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="statWeeklyBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="habit-kpi-grid">
+            <div class="kpi-cell">
+              <span class="kpi-val" id="statTotalPosts">0</span>
+              <span class="kpi-lbl">已發布札記</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-val" id="statTotalWords">0</span>
+              <span class="kpi-lbl">累積輸出字數</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-val" id="statExplorationsDone">0/0</span>
+              <span class="kpi-lbl">探索已達成</span>
+            </div>
+          </div>
+
+          <div class="quick-checkin-box">
+            <label for="quickCheckinInput" class="quick-checkin-label">✨ 今日三句靈感快速打卡</label>
+            <form id="quickCheckinForm" class="quick-checkin-form">
+              <input
+                type="text"
+                id="quickCheckinInput"
+                placeholder="記下今天的課堂靈感、閱讀摘錄或心情小事…"
+                maxlength="280"
+                required
+              />
+              <button type="submit" class="btn btn-accent">打卡</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. Writing Heatmap & Daily Check-in Log -->
+    <section id="habit" class="section section-paper">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">WRITING CONSISTENCY</span>
+            <h2 class="section-title">寫作打卡熱力圖與輸出紀錄</h2>
+            <p class="section-desc">每一格暖綠印記都代表一次動筆。不用等到完美，每天留下一點痕跡就是複利。</p>
+          </div>
+          <div class="heatmap-legend" aria-label="字數強度圖例">
+            <span>少</span>
+            <i class="hm-swatch lv-0"></i>
+            <i class="hm-swatch lv-1"></i>
+            <i class="hm-swatch lv-2"></i>
+            <i class="hm-swatch lv-3"></i>
+            <i class="hm-swatch lv-4"></i>
+            <span>多</span>
+          </div>
+        </div>
+
+        <div class="habit-workspace">
+          <div class="heatmap-panel card">
+            <div class="heatmap-months" id="heatmapMonths"></div>
+            <div class="heatmap-body">
+              <div class="heatmap-weekdays" aria-hidden="true">
+                <span>日</span>
+                <span>二</span>
+                <span>四</span>
+                <span>六</span>
+              </div>
+              <div class="heatmap-grid" id="heatmapGrid" role="grid" aria-label="近20週寫作熱力圖"></div>
+            </div>
+            <div class="heatmap-footer">
+              <span class="mono-muted" id="heatmapSummaryText">過去 20 週共累積輸出紀錄</span>
+              <span class="mono-muted">滑鼠移至方塊查看當日字數與靈感</span>
+            </div>
+          </div>
+
+          <div class="checkin-panel card">
+            <div class="checkin-panel-head">
+              <h3>近期輸出足跡</h3>
+              <button class="btn btn-ghost btn-sm" id="toggleDetailedCheckinBtn">+ 補記 / 詳細打卡</button>
+            </div>
+
+            <form id="detailedCheckinForm" class="detailed-checkin-form hidden">
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="checkinDate">日期</label>
+                  <input type="date" id="checkinDate" required />
+                </div>
+                <div class="field">
+                  <label for="checkinWords">估計字數 (選填)</label>
+                  <input type="number" id="checkinWords" min="10" max="20000" placeholder="自動計算" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="checkinNote">今日輸出摘要</label>
+                <textarea id="checkinNote" rows="2" placeholder="今天寫了什麼？學到什麼新觀點？" required></textarea>
+              </div>
+              <div class="form-actions-end">
+                <button type="button" class="btn btn-ghost btn-sm" id="cancelDetailedCheckinBtn">取消</button>
+                <button type="submit" class="btn btn-primary btn-sm">儲存打卡紀錄</button>
+              </div>
+            </form>
+
+            <ul class="recent-logs-list" id="recentLogsList"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Editorial Articles Feed -->
+    <section id="articles" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">JOURNAL & ESSAYS</span>
+            <h2 class="section-title">校園札記與思考文章</h2>
+            <p class="section-desc">記錄大學生活的細碎光影、跨領域學習筆記與每一次跳出舒適圈的復盤。</p>
+          </div>
+          <button class="btn btn-primary" id="sectionWriteBtn">✍️ 撰寫新札記</button>
+        </div>
+
+        <div class="articles-toolbar">
+          <div class="filter-pills" id="categoryFilterPills">
+            <button class="pill active" data-category="全部">全部</button>
+            <button class="pill" data-category="校園日常">校園日常</button>
+            <button class="pill" data-category="多元探索">多元探索</button>
+            <button class="pill" data-category="讀書筆記">讀書筆記</button>
+            <button class="pill" data-category="成長反思">成長反思</button>
+            <button class="pill" data-category="專案實驗">專案實驗</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="status-switch" role="tablist" aria-label="文章狀態篩選">
+              <button class="switch-btn active" data-status="published">已發布</button>
+              <button class="switch-btn" data-status="draft" id="draftSwitchBtn">草稿箱 (0)</button>
+            </div>
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="articleSearchInput" placeholder="搜尋標題、標籤或關鍵字…" />
+            </div>
+          </div>
+        </div>
+
+        <div id="articlesContainer" class="articles-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. Diverse Explorations Bucket List -->
+    <section id="explorations" class="section section-paper">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">CAMPUS BUCKET LIST</span>
+            <h2 class="section-title">多元探索清單</h2>
+            <p class="section-desc">大學是最棒的實驗場。列出想嘗試的社團、跨系課程、旅行與個人挑戰，一步步把好奇心變成經歷。</p>
+          </div>
+          <button class="btn btn-primary" id="openExplorationModalBtn">+ 新增探索目標</button>
+        </div>
+
+        <div class="exploration-summary card">
+          <div class="exp-summary-left">
+            <span class="mono-label">EXPLORATION PROGRESS</span>
+            <div class="exp-summary-headline">
+              已完成 <strong id="expDoneCount">0</strong> / <span id="expTotalCount">0</span> 項多元探索
+              <span class="exp-pct-badge" id="expPctBadge">0%</span>
+            </div>
+          </div>
+          <div class="exp-summary-bar-wrap">
+            <div class="progress-track progress-track-lg">
+              <div class="progress-fill progress-fill-warm" id="expOverallBar" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="articles-toolbar">
+          <div class="filter-pills" id="expStatusPills">
+            <button class="pill active" data-exp-status="all">全部狀態</button>
+            <button class="pill" data-exp-status="in_progress">進行中</button>
+            <button class="pill" data-exp-status="planned">靈感清單</button>
+            <button class="pill" data-exp-status="completed">已完成</button>
+          </div>
+          <div class="filter-pills" id="expCategoryPills">
+            <button class="pill pill-soft active" data-exp-cat="全部">全部領域</button>
+            <button class="pill pill-soft" data-exp-cat="跨領域技能">跨領域技能</button>
+            <button class="pill pill-soft" data-exp-cat="社團活動">社團活動</button>
+            <button class="pill pill-soft" data-exp-cat="城市與旅行">城市與旅行</button>
+            <button class="pill pill-soft" data-exp-cat="閱讀與藝術">閱讀與藝術</button>
+            <button class="pill pill-soft" data-exp-cat="個人挑戰">個人挑戰</button>
+          </div>
+        </div>
+
+        <div id="explorationsGrid" class="explorations-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Growth Timeline / Milestones -->
+    <section id="timeline" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">GROWTH MILESTONES</span>
+            <h2 class="section-title">成長時間軸</h2>
+            <p class="section-desc">回望每一個學期的轉折與突破，看見自己一步步長成更立體的樣子。</p>
+          </div>
+          <button class="btn btn-outline" id="openMilestoneModalBtn">+ 記錄新里程碑</button>
+        </div>
+
+        <div class="timeline-wrapper" id="timelineList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand" id="footerBrand">拾光札記</div>
+        <p class="footer-note">以 Python Flask + SQLite 打造的個人數位花園 · 所有文章與探索紀錄皆安心儲存於本機資料庫。</p>
+      </div>
+      <div class="footer-meta mono-muted">保持好奇 · 持續輸出</div>
+    </div>
+  </footer>
+
+  <!-- Floating Heatmap Tooltip -->
+  <div id="heatmapTooltip" class="heatmap-tooltip hidden" role="tooltip"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Modal 1: Editorial Article Reader -->
+  <div id="readerModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel modal-reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+      <div class="reader-topbar">
+        <div class="reader-topbar-meta" id="readerTopMeta"></div>
+        <div class="reader-topbar-actions">
+          <button class="btn btn-ghost btn-sm" id="readerEditBtn">✏️ 編輯</button>
+          <button class="btn btn-danger-ghost btn-sm" id="readerDeleteBtn">刪除</button>
+          <button class="btn btn-icon" id="closeReaderBtn" aria-label="關閉閱讀視窗">✕</button>
+        </div>
+      </div>
+      <div class="reader-scroll">
+        <div id="readerCoverBanner" class="reader-cover"></div>
+        <article class="reader-article">
+          <div class="reader-meta-row" id="readerMetaRow"></div>
+          <h1 class="reader-title" id="readerTitle"></h1>
+          <p class="reader-excerpt" id="readerExcerpt"></p>
+          <div class="reader-tags" id="readerTags"></div>
+          <hr class="editorial-rule" />
+          <div class="markdown-body" id="readerContent"></div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Markdown Writing Studio -->
+  <div id="composerModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel modal-composer" role="dialog" aria-modal="true" aria-labelledby="composerHeading">
+      <div class="modal-header">
+        <div>
+          <span class="mono-label">MARKDOWN STUDIO</span>
+          <h2 id="composerHeading">撰寫新札記</h2>
+        </div>
+        <div class="composer-header-right">
+          <span class="word-counter-badge" id="composerWordBadge">0 字 · 約 1 分鐘閱讀</span>
+          <button class="btn btn-icon" id="closeComposerBtn" aria-label="關閉編輯器">✕</button>
+        </div>
+      </div>
+
+      <form id="composerForm" class="composer-body">
+        <input type="hidden" id="postIdInput" />
+        <div class="composer-meta-grid">
+          <div class="field field-span-2">
+            <label for="postTitleInput">文章標題</label>
+            <input type="text" id="postTitleInput" placeholder="給今天的思考或故事取個好標題…" required />
+          </div>
+          <div class="field">
+            <label for="postCategoryInput">分類</label>
+            <select id="postCategoryInput">
+              <option value="校園日常">校園日常</option>
+              <option value="多元探索">多元探索</option>
+              <option value="讀書筆記">讀書筆記</option>
+              <option value="成長反思">成長反思</option>
+              <option value="專案實驗">專案實驗</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="postMoodInput">當下心境</label>
+            <select id="postMoodInput">
+              <option value="☀️ 充實">☀️ 充實</option>
+              <option value="🌱 突破">🌱 突破</option>
+              <option value="☕ 沉澱">☕ 沉澱</option>
+              <option value="✨ 靈感">✨ 靈感</option>
+              <option value="🔥 熱血">🔥 熱血</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="postTagsInput">標籤 (以逗號分隔)</label>
+            <input type="text" id="postTagsInput" placeholder="例如：輸出習慣, 黑客松, 閱讀" />
+          </div>
+          <div class="field">
+            <label>封面色系 / 上傳圖片</label>
+            <div class="cover-picker-row">
+              <div class="theme-swatches" id="themeSwatches">
+                <button type="button" class="swatch swatch-sage active" data-theme="sage" title="森林墨綠"></button>
+                <button type="button" class="swatch swatch-terracotta" data-theme="terracotta" title="暖陶橘"></button>
+                <button type="button" class="swatch swatch-ochre" data-theme="ochre" title="秋日暖黃"></button>
+                <button type="button" class="swatch swatch-slate" data-theme="slate" title="靜謐青灰"></button>
+                <button type="button" class="swatch swatch-clay" data-theme="clay" title="溫潤陶粉"></button>
+              </div>
+              <label class="btn btn-ghost btn-sm upload-btn">
+                📷 上傳封面
+                <input type="file" id="coverFileInput" accept="image/*" hidden />
+              </label>
+              <input type="hidden" id="postCoverImageInput" />
+              <span class="upload-status mono-muted" id="uploadStatusText"></span>
+            </div>
+          </div>
+          <div class="field field-span-2">
+            <label for="postExcerptInput">文章摘要 (選填，留空將自動擷取正文)</label>
+            <input type="text" id="postExcerptInput" placeholder="一句話介紹這篇文章的核心想法…" />
+          </div>
+        </div>
+
+        <div class="md-editor-shell">
+          <div class="md-toolbar">
+            <div class="md-tools">
+              <button type="button" class="md-btn" data-md="## " title="二級標題">H2</button>
+              <button type="button" class="md-btn" data-md="**粗體文字**" title="粗體"><strong>B</strong></button>
+              <button type="button" class="md-btn" data-md="> " title="引言">❝ 引言</button>
+              <button type="button" class="md-btn" data-md="- " title="清單">• 清單</button>
+              <button type="button" class="md-btn" data-md="```text\n程式碼或重點\n```" title="程式碼區塊">{ }</button>
+            </div>
+            <div class="md-view-tabs">
+              <button type="button" class="tab-mini active" data-editor-view="split">雙欄預覽</button>
+              <button type="button" class="tab-mini" data-editor-view="write">純編輯</button>
+              <button type="button" class="tab-mini" data-editor-view="preview">預覽</button>
+            </div>
+          </div>
+          <div class="md-panes view-split" id="mdPanes">
+            <textarea
+              id="postContentInput"
+              class="md-textarea"
+              placeholder="使用 Markdown 自由書寫你的校園故事、學習心得或反思…&#10;&#10;## 今日觀察&#10;寫下第一段文字，讓思緒慢慢展開。"
+              required
+            ></textarea>
+            <div class="md-preview markdown-body" id="mdPreview">
+              <p class="preview-placeholder">右側會即時預覽 Markdown 排版效果…</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer-footer">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="postFeaturedInput" />
+            <span>設為精選置頂文章</span>
+          </label>
+          <div class="composer-footer-actions">
+            <button type="button" class="btn btn-outline" id="saveDraftBtn">存入草稿箱</button>
+            <button type="submit" class="btn btn-primary" id="publishPostBtn">發布文章並打卡 ✓</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add / Edit Exploration Goal -->
+  <div id="explorationModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="expModalHeading">
+      <div class="modal-header">
+        <div>
+          <span class="mono-label">EXPLORATION GOAL</span>
+          <h2 id="expModalHeading">新增多元探索目標</h2>
+        </div>
+        <button class="btn btn-icon" id="closeExplorationModalBtn" aria-label="關閉">✕</button>
+      </div>
+      <form id="explorationForm" class="modal-form">
+        <input type="hidden" id="expIdInput" />
+        <div class="field">
+          <label for="expTitleInput">想探索的事</label>
+          <input type="text" id="expTitleInput" placeholder="例如：學會底片相機沖掃、參加一次國際志工…" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="expCategoryInput">探索領域</label>
+            <select id="expCategoryInput">
+              <option value="跨領域技能">跨領域技能</option>
+              <option value="社團活動">社團活動</option>
+              <option value="城市與旅行">城市與旅行</option>
+              <option value="閱讀與藝術">閱讀與藝術</option>
+              <option value="個人挑戰">個人挑戰</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expTermInput">目標學期 / 時間</label>
+            <input type="text" id="expTermInput" placeholder="例如：2027 春" value="本學期" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="expStatusInput">目前狀態</label>
+            <select id="expStatusInput">
+              <option value="planned">靈感清單 (規劃中)</option>
+              <option value="in_progress">進行中</option>
+              <option value="completed">已完成</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="expProgressInput">完成度：<span id="expProgressVal">0%</span></label>
+            <input type="range" id="expProgressInput" min="0" max="100" step="5" value="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="expDescInput">為什麼想嘗試？預計怎麼開始？</label>
+          <textarea id="expDescInput" rows="3" placeholder="寫下你的動機、第一步行動或期待的收穫…"></textarea>
+        </div>
+        <div class="field">
+          <label for="expReflectionPostInput">連結反思文章 (選填)</label>
+          <select id="expReflectionPostInput">
+            <option value="">不連結文章</option>
+          </select>
+        </div>
+        <div class="form-actions-end">
+          <button type="button" class="btn btn-ghost" id="cancelExplorationBtn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存目標</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add Growth Milestone -->
+  <div id="milestoneModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="msModalHeading">
+      <div class="modal-header">
+        <div>
+          <span class="mono-label">GROWTH MILESTONE</span>
+          <h2 id="msModalHeading">記錄新的成長里程碑</h2>
+        </div>
+        <button class="btn btn-icon" id="closeMilestoneModalBtn" aria-label="關閉">✕</button>
+      </div>
+      <form id="milestoneForm" class="modal-form">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="msDateInput">時間標記</label>
+            <input type="text" id="msDateInput" placeholder="例如：2026.12" required />
+          </div>
+          <div class="field">
+            <label for="msIconInput">代表圖示</label>
+            <select id="msIconInput">
+              <option value="🌱">🌱 成長發芽</option>
+              <option value="✍️">✍️ 寫作輸出</option>
+              <option value="🚀">🚀 專案突破</option>
+              <option value="🎨">🎨 美感創作</option>
+              <option value="🚂">🚂 旅行探索</option>
+              <option value="🌿">🌿 校園生活</option>
+              <option value="🏆">🏆 達成挑戰</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="msTitleInput">里程碑標題</label>
+          <input type="text" id="msTitleInput" placeholder="例如：完成人生第一場公開分享會" required />
+        </div>
+        <div class="field">
+          <label for="msTagInput">分類標籤</label>
+          <input type="text" id="msTagInput" placeholder="例如：跨領域突破、輸出習慣" value="成長里程碑" />
+        </div>
+        <div class="field">
+          <label for="msDescInput">這件事帶給我的改變</label>
+          <textarea id="msDescInput" rows="3" placeholder="記錄當時的心情、收穫與對未來的影響…"></textarea>
+        </div>
+        <div class="form-actions-end">
+          <button type="button" class="btn btn-ghost" id="cancelMilestoneBtn">取消</button>
+          <button type="submit" class="btn btn-primary">加入時間軸</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Personalization Settings -->
+  <div id="settingsModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-panel modal-sm" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="modal-header">
+        <div>
+          <span class="mono-label">PERSONALIZE YOUR GARDEN</span>
+          <h2 id="settingsHeading">部落格個人化設定</h2>
+        </div>
+        <button class="btn btn-icon" id="closeSettingsModalBtn" aria-label="關閉">✕</button>
+      </div>
+      <form id="settingsForm" class="modal-form">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="setSiteTitle">部落格名稱</label>
+            <input type="text" id="setSiteTitle" required />
+          </div>
+          <div class="field">
+            <label for="setAvatarText">印章字 (1-2字)</label>
+            <input type="text" id="setAvatarText" maxlength="2" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="setSubtitle">副標題 / Slogan</label>
+          <input type="text" id="setSubtitle" />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="setAuthorName">作者暱稱</label>
+            <input type="text" id="setAuthorName" required />
+          </div>
+          <div class="field">
+            <label for="setWeeklyGoal">每週輸出目標 (天/週)</label>
+            <input type="number" id="setWeeklyGoal" min="1" max="7" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="setAuthorRole">個人定位 / 科系簡介</label>
+          <input type="text" id="setAuthorRole" />
+        </div>
+        <div class="field">
+          <label for="setAuthorBio">關於這座數位花園</label>
+          <textarea id="setAuthorBio" rows="3"></textarea>
+        </div>
+        <div class="form-actions-end">
+          <button type="button" class="btn btn-ghost" id="cancelSettingsBtn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
